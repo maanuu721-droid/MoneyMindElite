@@ -1,6 +1,9 @@
-self.options = {
-    "domain": "moneymindelite.com",
-    "zoneId": 238478
-}
-self.lary = ""
-importScripts('https://quge5.com/act/files/service-worker.min.js?r=sw')
+// Self-unregistering service worker to cleanly remove any previously cached ad SW
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    self.registration.unregister().then(() => self.clients.matchAll()).then((clients) => {
+      clients.forEach((client) => client.navigate(client.url));
+    }).catch(() => {})
+  );
+});
