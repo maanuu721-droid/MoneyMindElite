@@ -306,7 +306,7 @@
     .tag.exclusive { background: linear-gradient(135deg, #F5CB6E, #B88420); color: #070B12; }
     .tag.viral { background: var(--surface-elevated); color: var(--gold); border: 1px solid var(--gold-border); }
 
-    /* ── AD SLOTS (clean placeholders — collapse cleanly when empty) ── */
+    /* ── AD SLOTS (luxury obsidian/gold native + display banners) ── */
     .mme-ad-slot {
       margin: 26px auto;
       text-align: center;
@@ -316,6 +316,51 @@
     .mme-ad-slot.is-collapsed,
     .mme-ad-slot:empty { display: none !important; margin: 0 !important; padding: 0 !important; }
     .mme-ad-sidebar { margin: 0 0 24px; }
+    .mme-ad-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .mme-ad-label {
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .mme-ad-inner { display: flex; justify-content: center; align-items: center; max-width: 100%; overflow: hidden; }
+    .mme-native-ad {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 18px;
+      padding: 16px 22px;
+      background: linear-gradient(135deg, #0D1420 0%, #141F32 100%);
+      border: 1px solid var(--gold-border);
+      border-left: 4px solid var(--gold);
+      border-radius: 12px;
+      text-align: left;
+      transition: transform .2s, border-color .2s, box-shadow .2s;
+      box-shadow: var(--shadow-sm);
+    }
+    .mme-native-ad:hover { transform: translateY(-2px); border-color: var(--gold); box-shadow: var(--shadow-md); }
+    .mme-native-ad-badge { display: block; font-size: .62rem; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+    .mme-native-ad-text { display: block; font-size: .96rem; font-weight: 700; color: var(--ink); line-height: 1.35; }
+    .mme-native-ad-btn {
+      display: inline-block;
+      padding: 9px 18px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+      color: #070B12;
+      font-size: .78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
 
     /* ── MAIN LAYOUT ── */
     .main-layout { display: grid; grid-template-columns: 1fr 310px; gap: 30px; align-items: start; }
@@ -983,8 +1028,16 @@
       <div class="loading"><div class="spinner"></div><p>Loading latest briefings...</p></div>
     </section>
 
-    <!-- MME_AD_SLOT_HOME_MID: clean placeholder ready for ad code -->
-    <div class="mme-ad-slot is-collapsed" id="MME_AD_SLOT_HOME_MID" data-ad-slot="home_mid"></div>
+    <!-- AD SLOT: HOME MID NATIVE SPONSOR (Adsterra Smartlink — display only) -->
+    <div class="mme-ad-slot" id="MME_AD_SLOT_HOME_MID" data-ad-slot="home_mid">
+      <a href="https://araplhn.org/4/2ac79569fda48a6618e477cc9ed76820" target="_blank" rel="noopener noreferrer sponsored" class="mme-native-ad">
+        <div>
+          <span class="mme-native-ad-badge">Sponsored Partner • Advertisement</span>
+          <span class="mme-native-ad-text">Explore Featured Financial Briefings &amp; Partner Offers</span>
+        </div>
+        <span class="mme-native-ad-btn">Learn More →</span>
+      </a>
+    </div>
 
     <div class="main-layout">
 
@@ -1003,8 +1056,24 @@
       <!-- Sidebar -->
       <aside class="sidebar">
 
-        <!-- MME_AD_SLOT_HOME_SIDEBAR_TOP: clean placeholder ready for ad code -->
-        <div class="mme-ad-slot mme-ad-sidebar is-collapsed" id="MME_AD_SLOT_HOME_SIDEBAR_TOP" data-ad-slot="home_sidebar_top"></div>
+        <!-- AD SLOT: HOME SIDEBAR (Adsterra Banner 320x50 — display only) -->
+        <div class="mme-ad-slot mme-ad-sidebar" id="MME_AD_SLOT_HOME_SIDEBAR_TOP" data-ad-slot="home_sidebar_top">
+          <div class="mme-ad-box">
+            <div class="mme-ad-label">Advertisement</div>
+            <div class="mme-ad-inner">
+              <script>
+                atOptions = {
+                  'key' : '310fd5c9bbe02c3a9dd3939af91406db',
+                  'format' : 'iframe',
+                  'height' : 50,
+                  'width' : 320,
+                  'params' : {}
+                };
+              </script>
+              <script data-cfasync="false" src="https://bauval.org/22/310fd5c9bbe02c3a9dd3939af91406db"></script>
+            </div>
+          </div>
+        </div>
 
         <!-- Newsletter Widget -->
         <div class="widget">
@@ -1040,8 +1109,16 @@
       </aside>
     </div>
 
-    <!-- MME_AD_SLOT_HOME_FOOTER: clean placeholder ready for ad code -->
-    <div class="mme-ad-slot is-collapsed" id="MME_AD_SLOT_HOME_FOOTER" data-ad-slot="home_footer"></div>
+    <!-- AD SLOT: HOME FOOTER (Adsterra Native Banner — display only) -->
+    <div class="mme-ad-slot" id="MME_AD_SLOT_HOME_FOOTER" data-ad-slot="home_footer">
+      <div class="mme-ad-box">
+        <div class="mme-ad-label">Sponsored Recommendations</div>
+        <div class="mme-ad-inner">
+          <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/646381a6d82b1945f7f57111251bba4e"></script>
+          <div id="container-646381a6d82b1945f7f57111251bba4e"></div>
+        </div>
+      </div>
+    </div>
 
   </div>
 
@@ -1713,19 +1790,27 @@
         modeToggleCard.classList.toggle('aggressive-on', isAgg);
         if (isAgg) {
           modePill.textContent = 'Modo viral / intensivo';
-          modeDesc.textContent = 'Activado: este reporte se ubicará SIEMPRE después de las publicaciones serias y activará los marcadores virales (listos para conectar tus códigos agresivos).';
+          modeDesc.textContent = 'Activado: este reporte se ubicará SIEMPRE después de las publicaciones serias y activará los anuncios agresivos (popunders, push, social bar e in-page push).';
           adSummary.textContent = 'Configuración de anuncios: Modo Intensivo (Viral)';
           adList.innerHTML = [
-            '<li><code>MME_AD_VIRAL_HEAD / BODY / STICKY</code> — Marcadores listos para popunders, push y social bar exclusivos de virales.</li>',
-            '<li><code>+ Slots pasivos</code> — Listos para banners globales cuando nos pases los códigos de MoneyMindElite.</li>'
+            '<li><code>Adsterra Popunder</code> — abscloud.org (46b1052bee9956bb10b9648be409553b)</li>',
+            '<li><code>Adsterra Social Bar</code> — bauval.org (8b2ad28250546fbefa62d37b0e221a75)</li>',
+            '<li><code>Monetag Popunder (12592216)</code> — al5sm.com</li>',
+            '<li><code>Monetag In-Page Push (12592196)</code> — nap5k.com</li>',
+            '<li><code>Monetag Push (12592205)</code> — 5gvci.com + /sw.js (asd.js)</li>',
+            '<li><code>+ Banners pasivos</code> (Adsterra Native, 320×50, Smartlink, Monetag Direct Link y Vignette 12592198)</li>'
           ].join('');
         } else {
           modePill.textContent = 'Modo serio';
-          modeDesc.textContent = 'Desactivado: reporte serio con prioridad principal en portada y solo slots pasivos (sin popunders, push ni social bar).';
-          adSummary.textContent = 'Configuración de anuncios: Modo Serio (listo para banners)';
+          modeDesc.textContent = 'Desactivado: reporte serio con prioridad principal en portada y solo banners/links pasivos (sin popunders, push ni social bar).';
+          adSummary.textContent = 'Configuración de anuncios: Modo Serio (banners pasivos)';
           adList.innerHTML = [
-            '<li><code>MME_AD_SLOT_MID_1 / MID_2 / AFTER_VISUAL</code> — Slots limpios listos para recibir los códigos de publicidad pasiva.</li>',
-            '<li><code>Service Worker desregistrado</code> — Garantiza que no se disparen notificaciones push en reportes serios.</li>'
+            '<li><code>Adsterra Native Banner</code> — bauval.org (646381a6d82b1945f7f57111251bba4e)</li>',
+            '<li><code>Adsterra Banner 320×50</code> — bauval.org (310fd5c9bbe02c3a9dd3939af91406db)</li>',
+            '<li><code>Adsterra Smartlink</code> — Tarjeta patrocinada nativa en el texto</li>',
+            '<li><code>Monetag Direct Link (12592204)</code> — Tarjeta patrocinada en el texto</li>',
+            '<li><code>Monetag Vignette (12592198)</code> — Banner vignette (n6wxm.com)</li>',
+            '<li><code>Service Worker desregistrado</code> — Garantiza cero notificaciones push en reportes serios</li>'
           ].join('');
         }
       }
@@ -1964,7 +2049,8 @@
 
           const tierMeta = getDocMeta('meta[name="mme-tier"]').toLowerCase();
           const htmlTierAttr = (doc.documentElement && doc.documentElement.getAttribute('data-mme-tier') || '').toLowerCase();
-          const isAgg = isViralArticle(entry) || tierMeta === 'viral' || htmlTierAttr === 'viral';
+          const hasAggMarker = /12592196|12592205|12592216|46b1052bee9956bb10b9648be409553b|8b2ad28250546fbefa62d37b0e221a75|abscloud\.org|al5sm\.com|5gvci\.com/i.test(htmlText);
+          const isAgg = isViralArticle(entry) || tierMeta === 'viral' || htmlTierAttr === 'viral' || hasAggMarker;
 
           const bodyEl = doc.querySelector('.art-body') || doc.querySelector('article');
           let cleanBody = '';
