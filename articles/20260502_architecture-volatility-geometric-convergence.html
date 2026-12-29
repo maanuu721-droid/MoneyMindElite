@@ -514,5 +514,7 @@
 <!-- MONETAG VIGNETTE (all posts) -->
 <script>(function(s){s.dataset.zone='12592198',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {}); }</script>
+
+  <script id="mme-analytics">(function(){try{var k='mme_vid',v=localStorage.getItem(k);if(!v){v=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem(k,v);}var p=new URLSearchParams(location.search),d=JSON.stringify({site:'MME',path:location.pathname||'/',title:document.title||'',referrer:document.referrer||'',utmSource:p.get('utm_source')||'',visitorId:v,device:/mobi|android|iphone|ipad/i.test(navigator.userAgent||'')?'mobile':'desktop'}),u='https://n8n.bahiago.tech/webhook/analytics-track';if(navigator.sendBeacon){navigator.sendBeacon(u,new Blob([d],{type:'text/plain'}));}else if(window.fetch){fetch(u,{method:'POST',mode:'cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:d}).catch(function(){});}}catch(e){}})();</script>
 </body>
 </html>

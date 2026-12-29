@@ -978,6 +978,36 @@
       .mme-manage-thumb { width: 100%; height: 140px; }
       .mme-manage-actions { justify-content: flex-start; }
     }
+    /* ── ANALYTICS / MÉTRICAS TAB ── */
+    .mme-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    .mme-kpi-card { background: var(--surface-muted); border: 1px solid var(--border); border-top: 3px solid var(--gold); border-radius: 10px; padding: 14px 16px; }
+    .mme-kpi-label { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .9px; color: var(--muted); margin-bottom: 4px; }
+    .mme-kpi-val { font-size: 1.55rem; font-weight: 800; color: var(--ink); line-height: 1.15; }
+    .mme-kpi-sub { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+    .mme-metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+    .mme-m-card { background: var(--surface-muted); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .mme-m-card h4 { font-size: .82rem; font-weight: 800; text-transform: uppercase; letter-spacing: .9px; color: var(--ink); margin-bottom: 12px; }
+    .mme-chart { display: flex; align-items: flex-end; gap: 5px; height: 118px; padding-top: 10px; border-bottom: 1px solid var(--border); }
+    .mme-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; }
+    .mme-bar { width: 100%; background: linear-gradient(180deg, #F5CB6E, #B88420); border-radius: 4px 4px 0 0; min-height: 3px; transition: height .3s; }
+    .mme-bar-lbl { font-size: .56rem; color: var(--muted); margin-top: 4px; white-space: nowrap; }
+    .mme-src-row { margin-bottom: 10px; }
+    .mme-src-head { display: flex; justify-content: space-between; font-size: .8rem; font-weight: 600; color: var(--ink); margin-bottom: 4px; gap: 8px; }
+    .mme-src-track { height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .mme-src-fill { height: 100%; background: linear-gradient(180deg, #F5CB6E, #B88420); border-radius: 999px; }
+    .mme-m-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    .mme-m-table th { text-align: left; padding: 8px 10px; font-size: .68rem; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); border-bottom: 1px solid var(--border); }
+    .mme-m-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--ink); vertical-align: middle; }
+    .mme-m-table tr:last-child td { border-bottom: none; }
+    .mme-m-table a { color: inherit; font-weight: 600; text-decoration: none; }
+    .mme-m-table a:hover { color: var(--gold); text-decoration: underline; }
+    .mme-m-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+    .mme-ref-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: .72rem; background: var(--gold-soft); border: 1px solid var(--border); color: var(--ink); margin: 3px 4px 3px 0; }
+    @media (max-width: 720px) {
+      .mme-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .mme-metrics-grid { grid-template-columns: 1fr; }
+      .mme-bar-lbl { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -1189,6 +1219,9 @@
           Panel de Control
           <span class="mme-count-badge" id="mme-panel-count">0</span>
         </button>
+        <button type="button" class="mme-studio-tab" id="mme-nav-metrics" role="tab" aria-selected="false">
+          Métricas
+        </button>
       </div>
 
       <div class="mme-modal-body">
@@ -1211,6 +1244,22 @@
           </div>
         </div>
 
+                <!-- Métricas / Traffic Analytics View -->
+        <div id="mme-metrics-view" style="display:none;">
+          <div class="mme-panel-toolbar">
+            <div class="mme-filter-group">
+              <button type="button" class="mme-filter-btn" data-mrange="today">Hoy</button>
+              <button type="button" class="mme-filter-btn" data-mrange="7d">7 días</button>
+              <button type="button" class="mme-filter-btn active" data-mrange="30d">30 días</button>
+              <button type="button" class="mme-filter-btn" data-mrange="all">Todo</button>
+            </div>
+            <input type="search" id="mme-metrics-search" class="mme-panel-search" placeholder="Filtrar post por título o URL...">
+            <button type="button" class="mme-btn-xs" id="mme-metrics-refresh">↻ Actualizar</button>
+          </div>
+          <div id="mme-metrics-body">
+            <p style="color:var(--muted);text-align:center;padding:30px;">Cargando métricas...</p>
+          </div>
+        </div>
         <!-- Published Success View -->
         <div id="mme-pub-success" style="display:none;">
           <div class="mme-result-box">
@@ -2421,6 +2470,141 @@
         }
       });
 
+            // ── MÉTRICAS / TRAFFIC ANALYTICS ──
+      const ANALYTICS_STATS_ENDPOINT = 'https://n8n.bahiago.tech/webhook/analytics-stats';
+      const navMetrics = document.getElementById('mme-nav-metrics');
+      const metricsView = document.getElementById('mme-metrics-view');
+      const metricsBody = document.getElementById('mme-metrics-body');
+      const metricsSearch = document.getElementById('mme-metrics-search');
+      const metricsRefresh = document.getElementById('mme-metrics-refresh');
+      let metricsRange = '30d';
+      let lastMetricsData = null;
+
+      function formatRelDate(iso) {
+        if (!iso) return '—';
+        try { return new Date(iso).toLocaleString('es-MX', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+        catch (e) { return String(iso).slice(0, 16); }
+      }
+
+      function renderMetricsData(data) {
+        if (!data || !data.success) {
+          metricsBody.innerHTML = '<p style="color:var(--muted);text-align:center;padding:28px;">No se pudieron cargar las métricas.</p>';
+          return;
+        }
+        const sum = data.summary || {};
+        const views = sum.views || 0;
+        const visitors = sum.visitors || 0;
+        const todayV = sum.today_views || 0;
+        const todayU = sum.today_visitors || 0;
+        const mob = sum.mobile_views || 0;
+        const dsk = sum.desktop_views || 0;
+        const totDev = mob + dsk;
+        const mobPct = totDev > 0 ? Math.round((mob / totDev) * 100) : 0;
+
+        const daily = Array.isArray(data.daily) ? data.daily : [];
+        const maxDay = Math.max(1, ...daily.map(d => d.views || 0));
+        const chartBars = daily.map(d => {
+          const pct = Math.max((d.views || 0) > 0 ? 6 : 2, Math.round(((d.views || 0) / maxDay) * 100));
+          const lbl = String(d.day || '').slice(5);
+          return '<div class="mme-bar-col" title="' + escapeHtml(d.day + ': ' + d.views + ' visitas, ' + d.visitors + ' únicos') + '">'
+            + '<div class="mme-bar" style="height:' + pct + '%;"></div>'
+            + '<span class="mme-bar-lbl">' + escapeHtml(lbl) + '</span></div>';
+        }).join('');
+
+        const sources = Array.isArray(data.sources) ? data.sources : [];
+        const sourcesHtml = sources.length
+          ? sources.map(s => '<div class="mme-src-row">'
+              + '<div class="mme-src-head"><span>' + escapeHtml(s.source) + '</span><span>' + (s.views || 0) + ' (' + (s.pct || 0) + '%)</span></div>'
+              + '<div class="mme-src-track"><div class="mme-src-fill" style="width:' + Math.max(2, s.pct || 0) + '%;"></div></div></div>').join('')
+          : '<p style="color:var(--muted);font-size:.82rem;">Aún no hay visitas registradas en este periodo.</p>';
+
+        const refs = Array.isArray(data.referrers) ? data.referrers : [];
+        const refsHtml = refs.length
+          ? '<div style="margin-top:12px;">' + refs.map(r => '<span class="mme-ref-chip"><strong>' + escapeHtml(r.host) + '</strong> ' + r.views + '</span>').join('') + '</div>'
+          : '';
+
+        const q = String(metricsSearch.value || '').trim().toLowerCase();
+        const posts = (Array.isArray(data.posts) ? data.posts : []).filter(p => {
+          if (!q) return true;
+          return String(p.title || '').toLowerCase().includes(q) || String(p.path || '').toLowerCase().includes(q);
+        });
+        const postsRows = posts.length
+          ? posts.map(p => '<tr>'
+              + '<td><a href="' + escapeHtml(p.path) + '" target="_blank" rel="noopener">' + escapeHtml(p.title || p.path) + '</a>'
+              + '<div style="font-size:.7rem;color:var(--muted);">' + escapeHtml(p.path) + '</div></td>'
+              + '<td class="mme-m-num">' + (p.views || 0) + '</td>'
+              + '<td class="mme-m-num">' + (p.visitors || 0) + '</td>'
+              + '<td class="mme-m-num" style="font-weight:500;color:var(--muted);font-size:.74rem;">' + escapeHtml(formatRelDate(p.last_view)) + '</td>'
+              + '</tr>').join('')
+          : '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Sin visitas registradas para este filtro aún.</td></tr>';
+
+        metricsBody.innerHTML = ''
+          + '<div class="mme-kpi-grid">'
+          +   '<div class="mme-kpi-card"><div class="mme-kpi-label">Visitas totales</div><div class="mme-kpi-val">' + views + '</div><div class="mme-kpi-sub">Periodo: ' + escapeHtml(data.range) + '</div></div>'
+          +   '<div class="mme-kpi-card"><div class="mme-kpi-label">Visitantes únicos</div><div class="mme-kpi-val">' + visitors + '</div><div class="mme-kpi-sub">Sin cookies / privado</div></div>'
+          +   '<div class="mme-kpi-card"><div class="mme-kpi-label">Visitas hoy</div><div class="mme-kpi-val">' + todayV + '</div><div class="mme-kpi-sub">' + todayU + ' únicos hoy</div></div>'
+          +   '<div class="mme-kpi-card"><div class="mme-kpi-label">Móvil vs Desktop</div><div class="mme-kpi-val">' + mobPct + '%</div><div class="mme-kpi-sub">' + mob + ' móvil · ' + dsk + ' PC</div></div>'
+          + '</div>'
+          + '<div class="mme-metrics-grid">'
+          +   '<div class="mme-m-card"><h4>Visitas últimos 14 días</h4><div class="mme-chart">' + chartBars + '</div></div>'
+          +   '<div class="mme-m-card"><h4>¿De dónde viene el tráfico?</h4>' + sourcesHtml + refsHtml + '</div>'
+          + '</div>'
+          + '<div class="mme-m-card" style="overflow-x:auto;">'
+          +   '<h4>Tráfico por publicación (' + posts.length + ')</h4>'
+          +   '<table class="mme-m-table"><thead><tr><th>Publicación / Página</th><th class="mme-m-num">Visitas</th><th class="mme-m-num">Únicos</th><th class="mme-m-num">Última visita</th></tr></thead><tbody>' + postsRows + '</tbody></table>'
+          + '</div>';
+      }
+
+      async function loadMetrics() {
+        const password = getSavedPassword();
+        if (!password) { closePublishModal(); openAuthModal(); return; }
+        metricsBody.innerHTML = '<p style="color:var(--muted);text-align:center;padding:30px;">Cargando métricas de moneymindelite.com...</p>';
+        try {
+          const r = await fetch(ANALYTICS_STATS_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password, site: 'MME', range: metricsRange })
+          });
+          const data = await r.json().catch(() => ({}));
+          if (r.status === 401) { sessionStorage.removeItem(SESSION_KEY); throw new Error(data.error || 'Sesión expirada.'); }
+          if (!r.ok || !data.success) throw new Error(data.error || 'Error obteniendo métricas.');
+          lastMetricsData = data;
+          renderMetricsData(data);
+        } catch (err) {
+          metricsBody.innerHTML = '<p style="color:#FCA5A5;text-align:center;padding:24px;">' + escapeHtml(err.message || 'No se pudieron cargar las métricas.') + '</p>';
+        }
+      }
+
+      const _origSwitchTab = switchStudioTab;
+      switchStudioTab = function (tab) {
+        if (tab === 'metrics') {
+          showAlert(pubError, ''); showAlert(pubStatus, '');
+          navMetrics.classList.add('active'); navMetrics.setAttribute('aria-selected', 'true');
+          navEditor.classList.remove('active'); navEditor.setAttribute('aria-selected', 'false');
+          navPanel.classList.remove('active'); navPanel.setAttribute('aria-selected', 'false');
+          pubForm.style.display = 'none'; pubSuccess.style.display = 'none'; pubFooter.style.display = 'none';
+          panelView.style.display = 'none';
+          metricsView.style.display = 'block';
+          loadMetrics();
+        } else {
+          navMetrics.classList.remove('active'); navMetrics.setAttribute('aria-selected', 'false');
+          metricsView.style.display = 'none';
+          _origSwitchTab(tab);
+        }
+      };
+
+      navMetrics.addEventListener('click', () => switchStudioTab('metrics'));
+      metricsRefresh.addEventListener('click', loadMetrics);
+      metricsSearch.addEventListener('input', () => { if (lastMetricsData) renderMetricsData(lastMetricsData); });
+      document.querySelectorAll('[data-mrange]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-mrange]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          metricsRange = btn.dataset.mrange;
+          loadMetrics();
+        });
+      });
+
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           if (confirmOverlay.classList.contains('open')) closeDeleteConfirm();
@@ -2435,5 +2619,6 @@
       navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
     }
   </script>
+  <script id="mme-analytics">(function(){try{var k='mme_vid',v=localStorage.getItem(k);if(!v){v=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem(k,v);}var p=new URLSearchParams(location.search),d=JSON.stringify({site:'MME',path:location.pathname||'/',title:document.title||'',referrer:document.referrer||'',utmSource:p.get('utm_source')||'',visitorId:v,device:/mobi|android|iphone|ipad/i.test(navigator.userAgent||'')?'mobile':'desktop'}),u='https://n8n.bahiago.tech/webhook/analytics-track';if(navigator.sendBeacon){navigator.sendBeacon(u,new Blob([d],{type:'text/plain'}));}else if(window.fetch){fetch(u,{method:'POST',mode:'cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:d}).catch(function(){});}}catch(e){}})();</script>
 </body>
 </html>
